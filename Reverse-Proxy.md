@@ -61,8 +61,6 @@ nitter.example.com {
 ```
 
 #### NGINX
-
-### Example Configuration
 ```
 server {
 	listen 443 ssl;
