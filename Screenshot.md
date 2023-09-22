@@ -1,1 +1,1 @@
-![nitter](/screenshot.png)
+![nitter](https://raw.githubusercontent.com/WhateverItWorks/NitterX/main/screenshot.png)
