@@ -73,13 +73,15 @@ server {
     add_header strict_sni_header on;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header Content-Security-Policy upgrade-insecure-requests;
-    add_header X-XSS-Protection "1; mode=block";
-    add_header X-Content-Type-Options nosniff;
+    add_header Set-Cookie "Path=/; SameSite=Strict; HttpOnly; Secure";
     add_header X-Frame-Options "DENY";
     add_header Clear-Site-Data "cookies";
     add_header Referrer-Policy "no-referrer";
     add_header Permissions-Policy "interest-cohort=(),accelerometer=(),ambient-light-sensor=(),autoplay=(),camera=(),encrypted-media=(),focus-without-user-activation=(),geolocation=(),gyroscope=(),magnetometer=(),microphone=(),midi=(),payment=(),picture-in-picture=(),speaker=(),sync-xhr=(),usb=(),vr=()";
-    resolver 1.1.1.1;
+    add_header Cross-Origin-Resource-Policy cross-origin;
+    add_header Cross-Origin-Embedder-Policy require-corp;
+    add_header Cross-Origin-Opener-Policy unsafe-none;
+    resolver 1.1.1.1;    
 
     ssl_certificate /etc/letsencrypt/live/changethis/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/changethis/privkey.pem;
@@ -89,16 +91,15 @@ server {
     ssl_stapling on;
     ssl_stapling_verify on;
 
-    access_log /dev/null;
-    error_log /dev/null;
-
         location / {
+	limit_req zone=changethis_sec burst=3 nodelay;
+        limit_req zone=changethis_min burst=4;
         proxy_pass http://localhost:8012;
 }
-        location = /robots.txt {
-                add_header Content-Type text/plain;
-                return 200 "User-agent: *\nDisallow: /\n";
-        }
+	location = /robots.txt {
+		add_header Content-Type text/plain;
+		return 200 "User-agent: *\nDisallow: /\n";
+	}
 }
 
 server {
